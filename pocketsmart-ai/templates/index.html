@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PocketSmart AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<div class="page">
+
+    <header class="header">
+        <h1>💰 PocketSmart AI</h1>
+        <p>Your Smart Budget & Recommendation Assistant</p>
+    </header>
+
+    <main class="main">
+        <div class="card">
+            <h2>Budget Analyzer</h2>
+
+            <label>Monthly Income</label>
+            <input type="number" id="income" placeholder="Enter income">
+
+            <label>Monthly Expenses</label>
+            <textarea id="expenses" placeholder="Rent, Food, Travel..."></textarea>
+
+            <button onclick="analyze()">Analyze</button>
+
+            <div id="result" class="result"></div>
+
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+        </div>
+    </main>
+
+</div>
+
+<script>
+function analyze() {
+    const income = document.getElementById("income").value;
+    const expenses = document.getElementById("expenses").value;
+
+    if (!income || !expenses) {
+        alert("Please enter income and expenses");
+        return;
+    }
+
+    fetch("/analyze", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ income, expenses })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("result").innerText = data.advice;
+
+        const savingsPercent = ((income - expenses) / income) * 100;
+        document.getElementById("progress-bar").style.width =
+            Math.max(0, savingsPercent) + "%";
+    });
+}
+</script>
+
+</body>
+</html>
